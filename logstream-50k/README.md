@@ -2,11 +2,13 @@
 
 A log inspector in plain HTML, CSS and JavaScript. It holds 50,000 logs in memory, takes in 25 new ones every second, and never has more than 60 `.log-row` elements in the page.
 
-Live site: https://geekhaven-scriptwars-2026.vercel.app/logstream-50k/
+Live site: https://script-wars-2026.vercel.app/logstream-50k
 
 ## Demo video
 
-[Watch the LogStream 50K walkthrough](../sources/logstream-50k.mp4)
+[![LogStream 50K video preview](../sources/previews/logstream-50k.gif)](../sources/logstream-50k.mp4)
+
+Select the preview to open the full recording.
 
 ## What it does
 

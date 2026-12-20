@@ -4,11 +4,13 @@ A physics sandbox that lives in two browser windows at once. Open the page twice
 
 Built with plain HTML, CSS and JavaScript. No libraries, no physics engine. The two windows talk using `BroadcastChannel`.
 
-Live site: https://geekhaven-scriptwars-2026.vercel.app/portal-tab/
+Live site: https://script-wars-2026.vercel.app/portal-tab
 
 ## Demo video
 
-[Watch the PortalTab walkthrough](../sources/portallab.mp4)
+[![PortalTab video preview](../sources/previews/portal-tab.gif)](../sources/portallab.mp4)
+
+Select the preview to open the full recording.
 
 ## How to set it up
 

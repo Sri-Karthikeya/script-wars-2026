@@ -4,13 +4,15 @@ A passphrase lock that checks two things: what you type, and how you type it.
 
 You enroll a passphrase by typing it 3 times. The app saves your typing rhythm. Later, when you unlock, it compares your new rhythm with the saved one and decides to grant or deny access.
 
-Live site: https://geekhaven-scriptwars-2026.vercel.app/
+Live site: https://script-wars-2026.vercel.app/cadence-lock
 
 Built with plain HTML, CSS and JavaScript. No libraries, no frameworks.
 
 ## Demo video
 
-[Watch the CadenceLock walkthrough](../sources/cadence-lock.mp4)
+[![CadenceLock video preview](../sources/previews/cadence-lock.gif)](../sources/cadence-lock.mp4)
+
+Select the preview to open the full recording.
 
 ## How to run
 

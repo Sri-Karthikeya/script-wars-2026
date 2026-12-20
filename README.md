@@ -6,15 +6,15 @@ A collection of interactive applications created for Script Wars 2026, organized
 
 ## Projects
 
-| Project | What it does | Status | Live demo | Walkthrough |
-|---|---|---|---|---|
-| [CadenceLock](./cadence-lock/) | Passphrase lock that compares typing rhythm | Complete | [Open app](https://geekhaven-scriptwars-2026.vercel.app/) | [Watch video](./sources/cadence-lock.mp4) |
-| [PixelReplay](./pixel-replay/) | Pixel art editor with undo, redo and stroke replay | Complete | [Open app](https://geekhaven-scriptwars-2026.vercel.app/pixel-replay/) | [Watch video](./sources/pixelart.mp4) |
-| [PortalTab](./portal-tab/) | Physics sandbox that passes a ball between browser windows | Complete | [Open app](https://geekhaven-scriptwars-2026.vercel.app/portal-tab/) | [Watch video](./sources/portallab.mp4) |
-| [LogStream 50K](./logstream-50k/) | Virtualized, searchable live log viewer for 50,000+ entries | Complete | [Open app](https://geekhaven-scriptwars-2026.vercel.app/logstream-50k/) | [Watch video](./sources/logstream-50k.mp4) |
-| [GateCraft](./gatecraft/) | Digital logic simulator with gates, wires and timing diagram | Complete | [Open app](https://geekhaven-scriptwars-2026.vercel.app/gatecraft/) | [Watch video](./sources/gatecraft.mp4) |
+| Project | What it does | Status | Project folder | Live demo | Video preview |
+|---|---|---|---|---|---|
+| CadenceLock | Passphrase lock that compares typing rhythm | Complete | [Project folder](./cadence-lock/) | [Open app](https://script-wars-2026.vercel.app/cadence-lock) | [![CadenceLock video preview](./sources/previews/cadence-lock.gif)](./sources/cadence-lock.mp4) |
+| PixelReplay | Pixel art editor with undo, redo and stroke replay | Complete | [Project folder](./pixel-replay/) | [Open app](https://script-wars-2026.vercel.app/pixel-replay) | [![PixelReplay video preview](./sources/previews/pixel-replay.gif)](./sources/pixelart.mp4) |
+| PortalTab | Physics sandbox that passes a ball between browser windows | Complete | [Project folder](./portal-tab/) | [Open app](https://script-wars-2026.vercel.app/portal-tab) | [![PortalTab video preview](./sources/previews/portal-tab.gif)](./sources/portallab.mp4) |
+| LogStream 50K | Virtualized, searchable live log viewer for 50,000+ entries | Complete | [Project folder](./logstream-50k/) | [Open app](https://script-wars-2026.vercel.app/logstream-50k) | [![LogStream 50K video preview](./sources/previews/logstream-50k.gif)](./sources/logstream-50k.mp4) |
+| GateCraft | Digital logic simulator with gates, wires and timing diagram | Complete | [Project folder](./gatecraft/) | [Open app](https://script-wars-2026.vercel.app/gatecraft) | [![GateCraft video preview](./sources/previews/gatecraft.gif)](./sources/gatecraft.mp4) |
 
-Each project folder contains its own source files and README with details, instructions and a link to its walkthrough video.
+Each project folder contains its own source files and README with details, instructions and an animated video preview. Select a preview to open its full MP4 recording.
 
 ## Stack
 

@@ -4,11 +4,13 @@ A 16×16 pixel art editor with a proper undo/redo history and a time-lapse repla
 
 Built with plain HTML, CSS and JavaScript. No libraries, no frameworks. The canvas is 256 real DOM elements (a CSS Grid), not an HTML canvas.
 
-Live site: https://geekhaven-scriptwars-2026.vercel.app/pixel-replay/
+Live site: https://script-wars-2026.vercel.app/pixel-replay
 
 ## Demo video
 
-[Watch the PixelReplay walkthrough](../sources/pixelart.mp4)
+[![PixelReplay video preview](../sources/previews/pixel-replay.gif)](../sources/pixelart.mp4)
+
+Select the preview to open the full recording.
 
 ## How to run
 
