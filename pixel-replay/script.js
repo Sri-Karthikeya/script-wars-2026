@@ -31,13 +31,6 @@
   let hoverIdx = -1, kbIdx = 119, sound = false;
   const cells = [];
   const locked = () => replay !== null;
-  // Replay only covers what was drawn after the most recent Clear Board. A clear starts a fresh canvas,
-  // so strokes from before it are not replayed (undo the clear and they come back).
-  function replayTxs() {
-    let k = undoStack.length;
-    while (k > 0 && undoStack[k - 1].type !== 'clear') k--;
-    return undoStack.slice(k);
-  }
 
   /* ---------- grid ---------- */
   (function buildGrid() {
@@ -73,11 +66,10 @@
     el.painted.textContent = n; el.ucount.textContent = undoStack.length; el.rcount.textContent = redoStack.length;
     el.undo.disabled = locked() || !undoStack.length;
     el.redo.disabled = locked() || !redoStack.length;
-    const rn = replayTxs().length;
-    el.play.disabled = !replay && !rn;
+    el.play.disabled = !replay && !undoStack.length;
     el.exp.disabled = n === 0;
     if (!replay && !el.stage.classList.contains('done')) {
-      el.plabel.textContent = rn ? `${rn} stroke${rn > 1 ? 's' : ''} ready to replay` : 'Paint something to unlock replay';
+      el.plabel.textContent = undoStack.length ? `${undoStack.length} stroke${undoStack.length > 1 ? 's' : ''} ready to replay` : 'Paint something to unlock replay';
     }
   }
 
@@ -306,9 +298,8 @@
   function startReplay() {
     if (replay) return cancelReplay();
     if (stroke) endStroke();
-    const txs = replayTxs();
-    if (!txs.length) return msg('Nothing to replay yet. Paint something first.');
-    const log = txs.map((tx) => ({ type: tx.type, changes: tx.changes.map((c) => ({ index: c.index, after: c.after })) }));
+    if (!undoStack.length) return msg('Paint something first, then replay it.');
+    const log = undoStack.map((tx) => ({ type: tx.type, changes: tx.changes.map((c) => ({ index: c.index, after: c.after })) }));
     const total = log.reduce((n, tx) => n + (tx.type === 'clear' ? 1 : tx.changes.length), 0);
     const token = ++replayToken;
     replay = { token, timer: 0, log, total, ti: 0, ci: 0, cur: 0, done: 0, live: [], t0: performance.now(), step: () => step(token) };

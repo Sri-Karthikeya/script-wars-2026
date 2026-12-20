@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GateCraft · Digital logic simulator</title>
+  <meta name="description" content="Place gates, wire them up and watch signals move tick by tick, including feedback circuits like an SR latch.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1420'/%3E%3Cpath d='M7 8h8a8 8 0 0 1 0 16H7z' fill='none' stroke='%23e9edf8' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='16' r='2.4' fill='%2343f5b4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/gatecraft/style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M4 5h11a11 11 0 0 1 0 22H4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="16" r="2.6" fill="var(--hi)"/></svg>
+      <h1>GateCraft</h1>
+    </div>
+    <label class="namefield"><span>Circuit</span><input id="circuitName" class="name" value="Untitled circuit" maxlength="40" spellcheck="false" aria-label="Circuit name"></label>
+    <div class="spacer"></div>
+    <div class="group" role="group" aria-label="History">
+      <button id="btnUndo" class="btn" type="button" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button>
+      <button id="btnRedo" class="btn" type="button" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>Redo</button>
+    </div>
+    <div class="group presets" role="group" aria-label="Example circuits">
+      <span class="glabel">Examples</span>
+      <button class="btn" type="button" data-preset="halfAdder">Half adder</button>
+      <button class="btn" type="button" data-preset="srLatch">SR latch</button>
+      <button class="btn" type="button" data-preset="oscillator">Oscillator</button>
+    </div>
+    <div class="group" role="group" aria-label="File">
+      <button id="btnImport" class="btn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Import</button>
+      <button id="btnExport" class="btn primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 21h14"/></svg>Export</button>
+      <input id="fileInput" type="file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <aside class="palette" aria-label="Components">
+    <div class="phead"><p class="ptitle">Components</p><span class="phint">Pick, then click the board</span></div>
+    <div id="paletteList"></div>
+  </aside>
+
+  <main class="stage">
+    <svg id="board" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid meet" aria-label="Circuit workspace">
+      <defs>
+        <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="0.5" cy="0.5" r="1" class="gdot"/></pattern>
+        <pattern id="major" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" class="gmajor"/></pattern>
+        <radialGradient id="gBoard" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#111b38"/><stop offset=".65" stop-color="#0a1021"/><stop offset="1" stop-color="#060a15"/></radialGradient>
+        <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2a4d"/><stop offset="1" stop-color="#121b35"/></linearGradient>
+        <linearGradient id="gBodySel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3866"/><stop offset="1" stop-color="#18234a"/></linearGradient>
+        <linearGradient id="gKnob" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a6a98"/><stop offset="1" stop-color="#34415f"/></linearGradient>
+      </defs>
+      <rect width="1600" height="1000" class="board-bg"/>
+      <rect width="1600" height="1000" fill="url(#dots)"/>
+      <rect width="1600" height="1000" fill="url(#major)"/>
+      <rect width="1600" height="1000" class="board-edge"/>
+      <g id="wiresLayer"></g><g id="nodesLayer"></g><g id="previewLayer"></g>
+    </svg>
+    <div id="modeChip" class="modechip" data-active="0"><i aria-hidden="true"></i><span id="modeText"></span></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <div id="emptyHint" class="empty-hint" hidden>
+      <svg viewBox="0 0 180 100" aria-hidden="true"><path d="M0 30h46M0 70h46" /><path d="M46 12h38a38 38 0 0 1 0 76H46z"/><path d="M130 50h50" /><circle cx="174" cy="50" r="4" class="dotfill"/></svg>
+      <h2>Your board is empty</h2>
+      <p>Pick a part on the left and click the board to place it. Then click an output pin, followed by an input pin, to wire them together.</p>
+    </div>
+  </main>
+
+  <aside class="inspector" aria-label="Inspector"><div class="ihead"><h2>Inspector</h2></div><div id="inspectorBody"></div></aside>
+
+  <footer class="dock">
+    <section class="sim" aria-label="Simulation controls">
+      <div class="tick"><span>Tick</span><b id="tickNum">0000</b></div>
+      <button id="btnPlay" class="btn primary" type="button" data-state="idle">Play</button>
+      <button id="btnStep" class="btn" type="button" title="Single step ( . )">Step</button>
+      <span id="simState" class="pill">Paused</span>
+      <label class="speed"><span>Speed</span><input id="speed" type="range" min="1" max="30" value="4"><b id="speedVal">4/s</b></label>
+    </section>
+    <section class="timing" aria-label="Timing diagram">
+      <div class="thead"><h3>Timing diagram</h3><span>last 90 ticks</span></div>
+      <div class="twrap"><canvas id="timing" aria-label="Timing diagram"></canvas></div>
+    </section>
+    <div class="status">
+      <div class="hints"><span><kbd>Space</kbd> play</span><span><kbd>.</kbd> step</span><span><kbd>1</kbd>-<kbd>9</kbd> parts</span><span><kbd>Del</kbd> remove</span><span><kbd>Ctrl</kbd><kbd>Z</kbd> undo</span></div>
+      <span id="selfTest"></span>
+    </div>
+  </footer>
+</div>
+<script src="/gatecraft/script.js"></script>
+</body>
+</html>
