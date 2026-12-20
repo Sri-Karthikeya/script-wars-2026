@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LogStream 50K</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse" id="pulse" aria-hidden="true"></span>
+        <h1>LogStream <span>50K</span></h1>
+        <span class="badge" id="streamBadge">Streaming</span>
+      </div>
+
+      <dl class="stats">
+        <div><dt>Total logs</dt><dd id="statTotal">0</dd></div>
+        <div><dt>Filtered</dt><dd id="statFiltered">0</dd></div>
+        <div><dt>DOM nodes</dt><dd id="statDom">0 / 60</dd></div>
+        <div><dt>Incoming</dt><dd id="statRate">0/s</dd></div>
+      </dl>
+
+      <button id="toggleStream" class="btn primary" type="button">Pause</button>
+    </header>
+
+    <section class="toolbar">
+      <div class="levels" role="group" aria-label="Filter by level">
+        <button class="chip is-on" type="button" data-level="ALL" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-level="INFO" aria-pressed="false"><i class="dot info"></i>Info <b data-count="INFO">0</b></button>
+        <button class="chip" type="button" data-level="WARN" aria-pressed="false"><i class="dot warn"></i>Warn <b data-count="WARN">0</b></button>
+        <button class="chip" type="button" data-level="ERROR" aria-pressed="false"><i class="dot error"></i>Error <b data-count="ERROR">0</b></button>
+        <button class="chip" type="button" data-level="DEBUG" aria-pressed="false"><i class="dot debug"></i>Debug <b data-count="DEBUG">0</b></button>
+      </div>
+
+      <div class="search" id="searchBox">
+        <input id="search" type="text" placeholder="Search logs. Press / to focus" autocomplete="off" spellcheck="false" aria-label="Search logs">
+        <button id="regexToggle" class="icon-btn" type="button" aria-pressed="false" title="Use regular expression">.*</button>
+        <button id="clearSearch" class="icon-btn" type="button" title="Clear search" hidden>Clear</button>
+        <span class="match-info" id="matchInfo" aria-live="polite"></span>
+        <button id="prevMatch" class="btn" type="button" disabled>Previous</button>
+        <button id="nextMatch" class="btn" type="button" disabled>Next</button>
+      </div>
+      <p class="search-error" id="searchError" hidden>Invalid regular expression</p>
+    </section>
+
+    <main class="workspace">
+      <section class="terminal">
+        <div class="colhead" aria-hidden="true"><span>Time</span><span>Level</span><span>Source</span><span>Message</span></div>
+        <div id="viewport" class="viewport" tabindex="0" role="table" aria-label="Log lines">
+          <div id="spacer" class="spacer"></div>
+        </div>
+        <div id="loading" class="overlay"><p>Loading 50,000 logs</p></div>
+        <div id="empty" class="overlay" hidden>
+          <p>No logs match the current filters</p>
+          <button id="clearAll" class="btn" type="button">Clear filters and search</button>
+        </div>
+        <button id="jumpLatest" class="jump" type="button" hidden>Jump to latest <b id="newCount"></b></button>
+      </section>
+
+      <aside class="inspector" aria-label="Log details">
+        <h2>Log details</h2>
+        <p class="hint" id="inspectorEmpty">Select a log line to see its full message and fields.</p>
+        <div id="inspectorBody" hidden>
+          <dl class="fields">
+            <div><dt>Time</dt><dd id="fTime"></dd></div>
+            <div><dt>Level</dt><dd id="fLevel"></dd></div>
+            <div><dt>Source</dt><dd id="fSource"></dd></div>
+            <div><dt>Log id</dt><dd id="fId"></dd></div>
+          </dl>
+          <h3>Message</h3>
+          <pre id="fMessage" class="message"></pre>
+          <button id="copyLog" class="btn" type="button">Copy as JSON</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <span class="pin" id="pinState"><i></i><span id="pinText">Following latest</span></span>
+      <span class="diag" id="diag">Range 0 to 0, render 0.0 ms, pool 0 / 60</span>
+      <div class="spark">
+        <span>Errors and warnings, last 60 s</span>
+        <canvas id="spark" aria-label="Error rate chart"></canvas>
+      </div>
+    </footer>
+
+  </div>
+  <!-- If your generator.js must be loaded as a plain script, add it here, before script.js -->
+  <script src="script.js"></script>
+</body>
+</html>
