@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   /* ---------- constants ---------- */
-  const SIZE = 16, CELLS = SIZE * SIZE, KEY = 'pixelreplay-project', VERSION = 1;
+  const SIZE = 16, CELLS = SIZE * SIZE, KEY = 'pixelreplay-project';
   const PALETTE = ['#1a1c2c', '#5d275d', '#b13e53', '#ef7d57', '#ffcd75', '#a7f070', '#38b764', '#257179',
                    '#29366f', '#3b5dc9', '#41a6f6', '#73eff7', '#f4f4f4', '#94b0c2', '#566c86', '#7a4a2a'];
   const HEX = /^#[0-9a-f]{6}$/;
@@ -58,7 +58,6 @@
   const msg = (t) => { el.msg.textContent = t; };
   function setPill(text, tone) { el.pill.textContent = text; el.pill.dataset.tone = tone; }
   const readyPill = () => setPill('Ready', 'ready');
-  function flashSaved() { el.saved.classList.remove('flash'); void el.saved.offsetWidth; el.saved.classList.add('flash'); }
   const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
 
   function updateUI() {
@@ -371,46 +370,9 @@
   }
 
   /* ---------- persistence ---------- */
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ version: VERSION, undoStack, redoStack, tool, color, speed }));
-      flashSaved();
-    } catch { msg('Could not autosave: browser storage is unavailable.'); }
-  }
-
-  // Replays a stack onto a board and checks every `before` really matches. Returns null if anything is off.
-  function simulate(board, txs) {
-    for (const tx of txs) {
-      if (!tx || !['stroke', 'fill', 'clear'].includes(tx.type) || !Array.isArray(tx.changes) || !tx.changes.length || tx.changes.length > CELLS) return null;
-      for (const c of tx.changes) {
-        const okIdx = Number.isInteger(c.index) && c.index >= 0 && c.index < CELLS;
-        const okCol = (v) => v === null || (typeof v === 'string' && HEX.test(v));
-        if (!okIdx || !okCol(c.before) || !okCol(c.after) || c.before === c.after || board[c.index] !== c.before) return null;
-        board[c.index] = c.after;
-      }
-    }
-    return board;
-  }
-
-  function load() {
-    let raw = null;
-    try { raw = localStorage.getItem(KEY); } catch { return; }
-    if (!raw) return;
-    try {
-      const d = JSON.parse(raw);
-      if (!d || d.version !== VERSION || !Array.isArray(d.undoStack) || !Array.isArray(d.redoStack)) throw new Error('shape');
-      const board = simulate(new Array(CELLS).fill(null), d.undoStack);
-      if (!board || !simulate([...board], [...d.redoStack].reverse())) throw new Error('history');
-      pixels = board; undoStack = d.undoStack; redoStack = d.redoStack;
-      if (TOOLS.includes(d.tool)) tool = d.tool;
-      if (HEX.test(d.color)) color = d.color;
-      if (CELL_DELAY[d.speed]) speed = d.speed;
-      if (undoStack.length) msg('Welcome back. Your artwork and history were restored.');
-    } catch {
-      try { localStorage.removeItem(KEY); } catch { /* ignore */ }
-      msg('Saved data was damaged, so PixelReplay started a fresh canvas.');
-    }
-  }
+  // Artwork is session-only. Remove saves made by older versions and keep all
+  // subsequent edits in memory so a fresh page load always starts blank.
+  function save() { /* intentionally not persisted */ }
 
   /* ---------- export ---------- */
   function exportPng() {
@@ -460,7 +422,7 @@
   });
 
   /* ---------- init ---------- */
-  load();
+  try { localStorage.removeItem(KEY); } catch { /* session-only mode also works when storage is blocked */ }
   setColor(color); setSpeed(speed, true);
   $$('.tool').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === tool));
   el.grid.dataset.tool = tool;

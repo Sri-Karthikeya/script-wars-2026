@@ -6,9 +6,9 @@ Built with plain HTML, CSS and JavaScript. No libraries, no frameworks. The canv
 
 Live site: https://geekhaven-scriptwars-2026.vercel.app/pixel-replay/
 
-## Screenshots
+## Demo video
 
-(add screenshots or a screen recording here)
+[Watch the PixelReplay walkthrough](../sources/pixelart.mp4)
 
 ## How to run
 
@@ -27,7 +27,7 @@ then open `/pixel-replay/`. On Vercel it works as is.
 - Undo and Redo (buttons, Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z)
 - Replay: clears the view and redraws every stroke in order at 1×, 2× or 4×, with editing locked
 - Clear board (can be undone, and works while a replay is running)
-- Autosave: refresh and your artwork, history and settings come back
+- Session-only artwork: closing or refreshing the page starts with a blank board
 - Export PNG (crisp 512×512, transparent background)
 - Keyboard painting (arrow keys + Space), grid line toggle, optional sound effects (off by default)
 
@@ -92,13 +92,9 @@ Timing is 40 ms, 20 ms or 10 ms per cell at 1×, 2× and 4×, plus a short pause
 
 ## Persistence
 
-On every change the app saves this under `pixelreplay-project`:
+Artwork and history stay in memory for the current page session. Closing or refreshing the page starts with a blank board. The app removes the older `pixelreplay-project` save on startup so artwork from a previous version does not reappear.
 
-```js
-{ version: 1, undoStack, redoStack, tool, color, speed }
-```
-
-The board is not stored. On load it is rebuilt by applying `undoStack` to an empty board. While rebuilding, every `before` value is checked against the real board, and every index and colour is validated. If anything doesn't match (edited or broken data), the save is discarded and I start clean with a message. A running replay is never saved, so a refresh restores the artwork, not an animation.
+Undo and redo remain available while the page is open. Export a PNG before closing if you want to keep a copy.
 
 ## README questions
 
@@ -162,7 +158,7 @@ I ran a scripted test of the logic (jsdom, with simulated pointer and key events
 - speed change and Clear during replay, with no stale painting afterwards
 - undo of a clear
 - the last replay frame equals the current artwork
-- reload restores history and artwork; damaged saved data is rejected
+- a fresh page load starts with a blank board
 - zero errors thrown
 
 Please still try it in a real browser before submitting.
@@ -170,7 +166,7 @@ Please still try it in a real browser before submitting.
 ## Limits
 
 - 16×16 only.
-- Storage is `localStorage` (about 5 MB), which is plenty, but a very long session would eventually fill it. If saving fails, the app says so.
+- Artwork is kept in page memory and is cleared when the page is closed or refreshed.
 - Sound uses the Web Audio API and needs a click to turn on, because browsers require that.
 
 ## Files

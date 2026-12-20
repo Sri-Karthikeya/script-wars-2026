@@ -2,10 +2,11 @@
 
 A digital logic simulator in plain HTML, CSS and JavaScript. You place gates on a grid, wire them up, and run them tick by tick, including circuits with feedback like an SR latch.
 
-Live site: _add your Vercel link here_
+Live site: https://geekhaven-scriptwars-2026.vercel.app/gatecraft/
 
-![GateCraft](./screenshots/main.png)
-_Screen recording: add link here_
+## Demo video
+
+[Watch the GateCraft walkthrough](../sources/gatecraft.mp4)
 
 ## What it does
 

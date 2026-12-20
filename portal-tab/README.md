@@ -6,9 +6,9 @@ Built with plain HTML, CSS and JavaScript. No libraries, no physics engine. The 
 
 Live site: https://geekhaven-scriptwars-2026.vercel.app/portal-tab/
 
-## Screenshots
+## Demo video
 
-(add screenshots or a screen recording here)
+[Watch the PortalTab walkthrough](../sources/portallab.mp4)
 
 ## How to set it up
 

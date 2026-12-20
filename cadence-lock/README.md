@@ -8,9 +8,9 @@ Live site: https://geekhaven-scriptwars-2026.vercel.app/
 
 Built with plain HTML, CSS and JavaScript. No libraries, no frameworks.
 
-## Screenshots
+## Demo video
 
-(add screenshots or a screen recording here)
+[Watch the CadenceLock walkthrough](../sources/cadence-lock.mp4)
 
 ## How to run
 
