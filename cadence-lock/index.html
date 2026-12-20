@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CadenceLock | Keystroke rhythm authenticator</title>
+<meta name="description" content="A passphrase lock that also checks how you type it, scored against your own natural variation. Vanilla HTML, CSS and JavaScript.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B2340'/%3E%3Cpath d='M8 20v4M13 14v10M18 8v16M23 16v8' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#phrase">Skip to the passphrase field</a>
+
+<div class="shell">
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 20v4M13 14v10M18 8v16M23 16v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    <span>CadenceLock</span>
+  </div>
+  <div class="meta">
+    <span class="led" id="led" aria-hidden="true"></span>
+    <span id="ledtext">No profile yet</span>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="panel console" id="stage" data-lock="closed" aria-labelledby="stage-title">
+    <div class="tabs" role="group" aria-label="Mode">
+      <button type="button" id="tab-enroll" aria-pressed="true">Enroll</button>
+      <button type="button" id="tab-unlock" aria-pressed="false" disabled title="Enroll a passphrase first">Unlock</button>
+    </div>
+
+    <div class="lockrow">
+      <span class="lockwrap" aria-hidden="true"><i class="ripple"></i><i class="ripple r2"></i><i class="spark" style="--a:0deg"></i><i class="spark" style="--a:45deg"></i><i class="spark" style="--a:90deg"></i><i class="spark" style="--a:135deg"></i><i class="spark" style="--a:180deg"></i><i class="spark" style="--a:225deg"></i><i class="spark" style="--a:270deg"></i><i class="spark" style="--a:315deg"></i>
+      <svg class="lock" viewBox="0 0 48 56" width="50" height="58" aria-hidden="true">
+        <path class="lk-shackle" d="M14 24v-7a10 10 0 0 1 20 0v7" fill="none" stroke-width="4.5" stroke-linecap="round"/>
+        <rect class="lk-body" x="6" y="24" width="36" height="28" rx="9"/>
+        <circle class="lk-key" cx="24" cy="36" r="3.4"/><rect class="lk-key" x="22.5" y="37" width="3" height="8" rx="1.5"/>
+      </svg></span>
+      <div>
+        <h1 id="stage-title">Teach it your rhythm</h1>
+        <p id="step" class="step"></p>
+      </div>
+    </div>
+
+    <form id="form" autocomplete="off" novalidate>
+      <label for="phrase" class="sr">Passphrase</label>
+      <input id="phrase" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="48" aria-describedby="status hint" placeholder="Type your passphrase">
+      <div class="fieldfoot">
+        <ol class="pips" id="pips" aria-label="Enrollment progress"><li></li><li></li><li></li></ol>
+        <p id="hint">Enter submits. Pasting is turned off.</p>
+      </div>
+    </form>
+
+    <div class="tape" id="tape" aria-hidden="true"></div>
+    <output id="status" role="status" aria-live="polite" data-tone="neutral"></output>
+  </section>
+
+  <section class="panel scopepanel" id="analysis" data-state="idle" aria-labelledby="an-title">
+    <div class="scopehead">
+      <h2 id="an-title">Cadence scope</h2>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw band"></i>Your normal range</span>
+        <span><i class="sw ok"></i>Inside</span>
+        <span><i class="sw near"></i>Near</span>
+        <span><i class="sw bad"></i>Outside</span>
+      </div>
+    </div>
+
+    <div class="screen">
+      <svg id="scope" viewBox="0 0 860 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="No timing data yet"></svg>
+      <p class="empty" id="empty">Each gap between keys is drawn here against your own normal range.</p>
+    </div>
+
+    <div class="readout">
+      <div class="gauge">
+        <svg viewBox="0 0 200 112" aria-hidden="true">
+          <path class="g-trk" d="M20 100A80 80 0 0 1 180 100"/>
+          <path class="g-prg" id="gprg" d="M20 100A80 80 0 0 1 180 100"/>
+          <line class="g-req" id="greq" x1="0" y1="0" x2="0" y2="0"/>
+        </svg>
+        <div class="num"><b id="score">--</b><span>%</span></div>
+      </div>
+      <div class="vtext">
+        <output id="verdict" role="status" aria-live="polite">Waiting for an attempt</output>
+        <p id="detail">Your similarity score appears here, next to the score you need.</p>
+        <p id="drift" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel tune" aria-labelledby="tune-title">
+    <h2 id="tune-title">Tolerance</h2>
+    <div class="sliderline">
+      <label for="tol" class="sr">Tolerance</label>
+      <span aria-hidden="true">Strict</span>
+      <input id="tol" type="range" min="0" max="100" step="1" value="50">
+      <span aria-hidden="true">Lenient</span>
+    </div>
+    <p class="tolout"><span>Needs</span><output id="tolval" for="tol">62.5%</output><span>similarity to unlock</span></p>
+    <p class="small tolnote">Moving the slider re-checks your last attempt. The measured score never changes.</p>
+    <div class="seg" role="group" aria-label="Comparison method">
+      <button type="button" id="m-strict" aria-pressed="true">Strict milliseconds</button>
+      <button type="button" id="m-norm" aria-pressed="false">Normalized rhythm</button>
+    </div>
+    <p class="small" id="mdesc"></p>
+    <button type="button" class="ghost" id="reset">Reset profile</button>
+  </section>
+
+  <section class="panel history" aria-labelledby="hist-title">
+    <h2 id="hist-title">Last five unlock attempts</h2>
+    <ol id="history" class="hist"></ol>
+    <p class="small" id="hist-empty">No attempts yet. Enroll, then try to unlock.</p>
+  </section>
+
+  <details class="panel how">
+    <summary>How the score works</summary>
+    <div class="howbody">
+      <p>Enrollment stores all three runs. For every key transition CadenceLock learns your average gap <code>m</code> and how much <em>you</em> naturally vary around it: <code>s = max(1.5 × MAD, 25% of m, 40 ms)</code>.</p>
+      <p>A new attempt gets one distance per transition, <code>z = |actual − m| / s</code>. Each z is capped at 3.5 so one hesitation cannot sink the attempt. The mean of the capped z values is <code>D</code>, and <code>score = 100 × e<sup>−D²/2</sup></code>.</p>
+      <p>The slider sets the score you must reach, from 90% (strict) down to 35% (lenient). Normalized mode divides every gap by the attempt's median gap first, so only the shape of the rhythm counts.</p>
+    </div>
+  </details>
+</main>
+
+<footer class="foot">Vanilla HTML, CSS and JavaScript. Your profile never leaves this browser.</footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
